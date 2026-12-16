@@ -1,11 +1,24 @@
 # Plan Mode Extension
 
-Read-only exploration mode for safe code analysis.
+Plan a change before starting execution. Use `/plan` to toggle planning or
+`--plan` to start a session in that mode.
+
+## Limits
+
+The `tool_call` handler blocks Pi's built-in `edit` and `write` tools and
+checks `bash` commands against [command patterns](utils.ts). The same checks
+apply to these tools when a codemode script calls them. Shell matching is a
+heuristic. Allowed programs can have side effects or contact external services.
+
+Delegation and MCP tools remain available. A child session has its own tools
+and instructions, and an MCP server can change local or remote state.
+Planning does not enforce a read-only environment. Use separate permissions
+or an isolated environment when writes must be impossible.
 
 ## Features
 
 - **Built-in write tools blocked**: Blocks edit/write while preserving the provider tool prefix
-- **Bash allowlist**: Only read-only bash commands are allowed
+- Bash commands must match the allowlist and pass the denylist.
 - **Plan extraction**: Extracts numbered steps from `Plan:` sections, including indented substeps and continuation lines, without shortening their instructions
 - **Progress tracking**: Widget shows completion status during execution
 - **[DONE:n] markers**: Explicit step completion tracking
@@ -38,11 +51,11 @@ Plan:
 
 ## How It Works
 
-### Plan Mode (Read-Only)
+### Plan Mode
 - Built-in edit/write tools blocked at runtime
 - Active tool definitions remain unchanged to preserve the provider prompt cache
 - Bash commands filtered through allowlist
-- Agent creates a plan without making changes
+- The prompt asks the agent to produce a plan before making changes.
 
 Mode state transitions are append-only so earlier provider prompt prefixes
 remain cacheable. Repeated agent runs in the same state do not add duplicate
@@ -78,7 +91,7 @@ after that branch's latest execution marker.
 
 ### Command Allowlist
 
-Safe commands (allowed):
+Examples that match the allowlist include the following commands.
 - File inspection: `cat`, `head`, `tail`, `less`, `more`
 - Search: `grep`, `find`, `rg`, `fd`
 - Directory: `ls`, `pwd`, `tree`
