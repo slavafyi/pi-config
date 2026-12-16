@@ -17,7 +17,10 @@
     "git:github.com/edxeth/pi-auto-session-titles",
     "git:github.com/yusukeshib/pi-datetime",
     "git:github.com/peterp/pi-sidequest",
-    "git:github.com/ronind/pi-subagents@43fefa29a3df939879ff54b1f4323fe130de8c25",
+    {
+      "source": "git:github.com/ronind/pi-subagents@ronin",
+      "skills": []
+    },
     "npm:@earendil-works/pi-voice",
     "git:github.com/dimk90/pi-context-view",
     "git:github.com/penumbral-labs/pi-copy-code",
