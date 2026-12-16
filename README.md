@@ -93,10 +93,13 @@ the obsolete `models.json` and `themes/system.json` links. Restart Pi.
 
 ### Models and display
 
-The default is `openai-codex/gpt-6.1-sol` with medium thinking. Pi supplies
-the context limits. In Pi 1.10 they are 500k for `gpt-6.1-sol` and 272k for
-`gpt-6-astra` and `gpt-5.6-sol`. Session titles use `gpt-5.6-luna`.
-Suggestions and session recall queries use `gpt-6-luna`.
+The default is `openai-codex/gpt-6.3-astra` with medium thinking. Pi 1.10
+reports a 272k context window for this model. The highest built-in
+thinking level is `max`. Pi 1.10 has no built-in selector for
+[Persistent mode](https://github.com/earendil-works/pi/issues/13065).
+
+Session titles, next-prompt suggestions and session recall queries use
+`openai-codex/gpt-6-luna`. Titles use low thinking.
 
 The active `system` theme is built into Pi. Select `terminal-ansi` for the
 custom palette previously named `system`. Both model cycling shortcuts are

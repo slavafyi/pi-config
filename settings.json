@@ -9,7 +9,7 @@
     "mode": "on"
   },
   "defaultProvider": "openai-codex",
-  "defaultModel": "gpt-6.1-sol",
+  "defaultModel": "gpt-6.3-astra",
   "editorPaddingX": 1,
   "packages": [
     "git:github.com/edxeth/pi-auto-session-titles",
@@ -32,7 +32,7 @@
   "autoSessionTitles": {
     "enabled": true,
     "provider": "openai-codex",
-    "model": "gpt-5.6-luna",
+    "model": "gpt-6-luna",
     "thinkingLevel": "low"
   },
   "hideThinkingBlock": false,
