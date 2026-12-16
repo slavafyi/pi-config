@@ -7,17 +7,16 @@ extensions, packages, and themes that shape my coding workflow.
 
 ### Environment variables
 
-This setup keeps Pi's configuration outside its default location. Set these
-variables in your shell environment:
+Set both directories explicitly when keeping Pi under `~/.config/pi`.
 
 ```bash
 export PI_CONFIG_DIR="${PI_CONFIG_DIR:-$HOME/.config/pi}"
-export PI_CODING_AGENT_DIR="${PI_CODING_AGENT_DIR:-$PI_CONFIG_DIR/agent}"
+export PI_CODING_AGENT_DIR="${PI_CODING_AGENT_DIR:-$HOME/.config/pi/agent}"
 export PARALLEL_API_KEY="<your-key>"
 ```
 
-`PI_CODING_AGENT_DIR` is derived from `PI_CONFIG_DIR` and points to this
-repository. Keep `PARALLEL_API_KEY` in a local secrets store and outside Git.
+Pi reads the agent files from `PI_CODING_AGENT_DIR`. `PI_CONFIG_DIR` controls
+global Pi configuration. Keep `PARALLEL_API_KEY` in a local secrets store.
 
 ### Fresh machine
 
@@ -44,6 +43,8 @@ mkdir -p "$(dirname "$PI_CODING_AGENT_DIR")"
 git clone git@github.com:slavafyi/pi-config.git "$PI_CODING_AGENT_DIR"
 
 # 4. Install the configured packages
+cd "$PI_CODING_AGENT_DIR"
+pnpm install --frozen-lockfile --ignore-scripts
 pi update --extensions
 
 # 5. Start Pi and use /login to configure a provider
@@ -54,78 +55,127 @@ This configuration uses Parallel for web search and Playwright for browser
 work. Both integrations use CLI skills instead of MCP servers to keep tool
 context and token usage low.
 
-Credentials, sessions, installed package checkouts, and trust decisions are
-excluded from Git.
+Credentials, sessions, trust decisions and installed package checkouts stay
+local. No MCP servers ship with this setup. Pi can load a local `mcp.json`,
+and Git ignores both that file and `mcp-auth.json`.
 
 ### Updating
 
+For a standalone checkout, update the configuration and its dependencies,
+then let Pi update itself and all configured packages.
+
 ```bash
 cd "$PI_CODING_AGENT_DIR"
-git pull
-pnpm install --prod=false
-pi update --extensions
+git pull --ff-only
+pnpm install --frozen-lockfile --ignore-scripts
+pi update --all
 ```
+
+In Pi 1.10, `pi update` updates Pi alone. Use `pi update --extensions` to
+update only packages. Start a new session after updating Pi. Check the
+installed paths with `pi list`.
+
+### Moving a Stow installation to Pi 1.10
+
+For a dotfiles checkout, update the submodule first. If
+`$PI_CODING_AGENT_DIR/extensions/pi-fff.json` is a regular file, move it
+outside the agent directory as a backup. Stow will refuse to replace it.
+Run these commands from the dotfiles root.
+
+```bash
+pnpm --dir configs/pi/.config/pi/agent install --frozen-lockfile --ignore-scripts
+stow --dir configs --target "$HOME" --ignore=node_modules --no-folding --restow pi
+pi update --all
+```
+
+Stow links the FFF settings and `themes/terminal-ansi.json` and removes
+the obsolete `models.json` and `themes/system.json` links. Restart Pi.
+
+### Models and display
+
+The default is `openai-codex/gpt-6.1-sol` with medium thinking. Pi supplies
+the context limits. In Pi 1.10 they are 500k for `gpt-6.1-sol` and 272k for
+`gpt-6-astra` and `gpt-5.6-sol`. Session titles use `gpt-5.6-luna`.
+Suggestions and session recall queries use `gpt-6-luna`.
+
+The active `system` theme is built into Pi. Select `terminal-ansi` for the
+custom palette previously named `system`. Both model cycling shortcuts are
+disabled. Cache, compaction cost and reasoning notices remain enabled.
 
 ## Agents
 
 | Agent | Purpose |
 |-------|---------|
 | `general` | Autonomous work on a narrow, self-contained task |
-| `oracle` | Read-only second opinion on direction and assumptions |
-| `reviewer` | Read-only review of a finished artifact |
+| `oracle` | Second opinion using read-only tools |
+| `reviewer` | Review of a finished artifact with access to read tools and bash |
 
-Subagents use foreground execution by default. Explicit background work runs
-with a maximum concurrency of four and smart join. The maximum nesting depth is
-one, and Pi's default agents are disabled in favor of these definitions.
-`SubagentWorkflow` is explicitly disabled; enabling it requires extending our
-delegation policy and reviewing its separate concurrency limits.
+Subagents run in the foreground by default with no concurrency cap.
+Background work uses smart join and queues after four concurrent agents.
+Children cannot delegate further. Default agents, scheduling, workflows
+and the workflow-authoring skill are disabled. See the
+[delegation policy](extensions/subagent-policy/README.md).
 
 ## Codemode
 
-Codemode is enabled alongside direct tools (`defaultTools: ["+codemode"]`,
-`codemode.mode: "on"`). No MCP server is required or configured. Scripts can
-batch tool calls and filter their results before returning output to the model.
+Codemode runs alongside direct tools. Scripts can batch calls and filter
+results before returning output to the model. FFF provides autocomplete,
+grep and dedicated search tools. [Its settings](extensions/pi-fff.json)
+leave Pi's built-in `read` intact so that codemode can receive images.
 
 Our `tool-output-limit` extension limits direct calls only. Nested calls keep
 Pi's native tool limits, and the final script output uses codemode's native
 output budget. See [Tool Output Limit](extensions/tool-output-limit/README.md#codemode).
 
-Run `/reload` in existing sessions to enable codemode.
-
 ## Extensions
 
 | Extension | What it provides |
 |-----------|------------------|
-| `tool-output-limit` | Independent configurable limits for direct bash, grep, and text read output; nested calls bypass these limits |
-| `footer` | Responsive project, model, extension-status, quota, cache, context, and cost footer |
-| `plan-mode` | Read-only planning with cache-preserving execution transitions |
-| `next-prompt` | One next-message ghost suggestion; Tab or Right inserts without sending |
-| `usage` | Codex quota status |
-| `subagent-policy` | Automatic delegation policy with foreground execution by default |
+| [tool-output-limit](extensions/tool-output-limit/README.md) | Separate output limits for direct bash, grep and text reads |
+| [footer](extensions/footer/README.md) | Project, model, extension status, quota, cache, context and cost |
+| [plan-mode](extensions/plan-mode/README.md#limits) | Planning with checks on edit, write and bash. Delegation and MCP remain available |
+| [next-prompt](extensions/next-prompt/README.md) | Press Tab or Right to insert a suggestion without sending it |
+| [usage](extensions/usage/README.md) | Codex quota status |
+| [subagent-policy](extensions/subagent-policy/README.md) | Guidance on when and how to delegate |
 
-Extension-specific settings are namespaced under `extensions` in
-`user-settings.json`. An extension remains inactive when its required section
-or key is absent.
+`user-settings.json` configures the output limits, footer and next-prompt.
+Pi accounts for suggestion usage through `pi.appendUsage()`. The footer
+also counts older sessions' custom usage entries.
+
+The optional `handoff.ts` and `notify.ts` examples come from Pi's
+`examples/extensions/` directory. Copies under the agent's `extensions/`
+directory load locally and need separate updates.
 
 ## Packages
 
-Packages are declared in `settings.json` and pinned to immutable git commits or exact npm versions.
+`settings.json` follows the default branches of six Git packages and the
+latest releases of two npm packages. The two Rōnin forks follow their
+`ronin` branches. Updates pick up commits published there. Bringing upstream
+changes into a fork still requires a merge.
+
+No hashes need editing on each update. There is no background updater.
+The lockfile pins the local dependencies and development SDK. Installed
+Pi packages can change independently and run with full system access.
+Review the code you choose to run. To roll back, use `pi install` with
+the Git source at `@<commit>` or the npm source at `@<version>`. Check
+the package filters in `settings.json` after changing a source.
 
 | Package | Purpose |
 |---------|---------|
 | [pi-fff](https://github.com/ShpetimA/pi-fff) | Fast file and content search tools |
-| [pi-openai-server-compaction](https://github.com/ronind/pi-openai-server-compaction/tree/chore/refresh-pi-1.2) | OpenAI server-side compaction; our fork includes [usage reporting](https://github.com/algal/pi-openai-server-compaction/pull/15), [context preservation](https://github.com/algal/pi-openai-server-compaction/pull/18), and Pi 1.2.0 request observation |
+| [pi-openai-server-compaction](https://github.com/ronind/pi-openai-server-compaction/tree/ronin) | Server compaction with usage reporting, checkpoint replay and a portable fallback when switching models |
 | [pi-auto-session-titles](https://github.com/edxeth/pi-auto-session-titles) | Automatic session titles |
 | [pi-datetime](https://github.com/yusukeshib/pi-datetime) | Date and time context |
 | [pi-sidequest](https://github.com/peterp/pi-sidequest) | Side-task execution |
-| [pi-subagents](https://github.com/ronind/pi-subagents/tree/chore/refresh-pi-1.2) | Parallel subagent orchestration; our fork follows upstream 0.22.0 and retains stale-completion suppression, usage accounting, and host-provided TypeBox fixes, tested on Pi 1.2.0 |
+| [pi-subagents](https://github.com/ronind/pi-subagents/tree/ronin) | Based on upstream 0.27.0, with background completion handling and native usage accounting |
 | [pi-voice](https://github.com/earendil-works/pi-voice) | Local speech-to-text dictation and file transcription |
 | [pi-context-view](https://github.com/dimk90/pi-context-view) | Context usage visualization and inspection of system prompt, tools, and extension injections |
 | [pi-copy-code](https://github.com/penumbral-labs/pi-copy-code) | Copy code blocks and blockquotes from recent assistant messages |
 | [pi-session-recall](https://www.npmjs.com/package/@ogulcancelik/pi-session-recall) | Search across previous sessions |
 
-Pi packages run with full system access. Review third-party package source code
-before using this configuration.
+Use `/voice-settings` to choose preferred languages, microphone and shortcut.
+The default shortcut is Ctrl+Alt+Z. Voice settings stay in the local
+`pi-voice.json` file.
 
 ## License
 
