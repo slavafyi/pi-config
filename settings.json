@@ -12,7 +12,6 @@
   "defaultModel": "gpt-6.1-sol",
   "editorPaddingX": 1,
   "packages": [
-    "git:github.com/ttttmr/pi-wakatime@c5e82040aea0a78aba176dc6646d5eedb0f22888",
     "git:github.com/ShpetimA/pi-fff@bb35f3659f3090534c859223200feafb2897a2a6",
     "git:github.com/ronind/pi-openai-server-compaction@79a07be2c66a31755f7f560341df905527cf6aa1",
     "git:github.com/edxeth/pi-auto-session-titles@327cdf91915ce0442e07efee076174c8b2463383",

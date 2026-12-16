@@ -113,7 +113,6 @@ Packages are declared in `settings.json` and pinned to immutable git commits or 
 
 | Package | Purpose |
 |---------|---------|
-| [pi-wakatime](https://github.com/ttttmr/pi-wakatime) | WakaTime activity tracking |
 | [pi-fff](https://github.com/ShpetimA/pi-fff) | Fast file and content search tools |
 | [pi-openai-server-compaction](https://github.com/ronind/pi-openai-server-compaction/tree/chore/refresh-pi-1.2) | OpenAI server-side compaction; our fork includes [usage reporting](https://github.com/algal/pi-openai-server-compaction/pull/15), [context preservation](https://github.com/algal/pi-openai-server-compaction/pull/18), and Pi 1.2.0 request observation |
 | [pi-auto-session-titles](https://github.com/edxeth/pi-auto-session-titles) | Automatic session titles |
