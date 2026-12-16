@@ -1,6 +1,6 @@
 import type { AssistantMessage } from "@earendil-works/pi-ai";
 import type { ExtensionContext } from "@earendil-works/pi-coding-agent";
-import { buildTranscript, isCompletedReply, parseSuggestion, SYSTEM_PROMPT, USAGE_ENTRY, type Config } from "./core.ts";
+import { buildTranscript, isCompletedReply, parseSuggestion, SYSTEM_PROMPT, USAGE_KIND, type Config } from "./core.ts";
 
 interface Source {
   ctx: ExtensionContext;
@@ -84,7 +84,7 @@ export class PredictionController {
     while (leafId !== source.leafId) {
       if (!leafId) return false;
       const entry = ctx.sessionManager.getEntry(leafId);
-      if (entry?.type !== "custom" || entry.customType !== USAGE_ENTRY) return false;
+      if (entry?.type !== "usage" || entry.kind !== USAGE_KIND) return false;
       leafId = entry.parentId;
     }
     return true;

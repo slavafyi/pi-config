@@ -2,7 +2,7 @@ import { CustomEditor, type ExtensionAPI, type ExtensionContext } from "@earendi
 import { isKeyRelease } from "@earendil-works/pi-tui";
 import { loadExtensionSettings } from "../shared/user-settings.ts";
 import { PredictionController } from "./controller.ts";
-import { parseConfig, USAGE_ENTRY, type Config } from "./core.ts";
+import { parseConfig, USAGE_KIND, type Config } from "./core.ts";
 import { decorateEditor, isAcceptKey } from "./editor.ts";
 
 type EditorFactory = NonNullable<ReturnType<ExtensionContext["ui"]["getEditorComponent"]>>;
@@ -15,7 +15,7 @@ export default function nextPrompt(pi: ExtensionAPI) {
   let previous: EditorFactory | undefined;
   const controller = new PredictionController(() => repaint?.(), (message) => {
     if (!message.usage?.totalTokens) return;
-    pi.appendEntry(USAGE_ENTRY, { provider: message.provider, model: message.model, usage: message.usage });
+    pi.appendUsage({ kind: USAGE_KIND, provider: message.provider, model: message.model, usage: message.usage });
     repaint?.();
   });
 

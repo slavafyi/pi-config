@@ -30,9 +30,9 @@ function fixture(t: any, enabled = true) {
   let signal: AbortSignal | undefined;
   const pi: any = {
     on: (name: string, handler: any) => { handlers.set(name, [...(handlers.get(name) ?? []), handler]); },
-    appendEntry: (customType: string, data: any) => {
+    appendUsage: (record: any) => {
       const id = `leaf-${entries.length + 1}`;
-      entries.push({ id, parentId: leaf, type: "custom", customType, data });
+      entries.push({ id, parentId: leaf, type: "usage", ...record });
       leaf = id;
     },
     exec: async () => ({ code: 0, stdout: "/work/pi-config\n", stderr: "" }),
@@ -74,7 +74,12 @@ test("only agent_settled triggers generation, and aborted/error runs are skipped
   await f.emit("agent_settled", { aborted: true }); assert.equal(f.calls(), 0);
   await f.emit("agent_settled", { aborted: false }); assert.equal(f.calls(), 1);
   assert.equal(f.entries.filter((entry) => entry.type === "message").length, 1);
-  assert.equal(f.entries.at(-1).customType, "next-prompt-usage");
+  assert.equal(f.entries.length, 2);
+  assert.equal(f.entries.at(-1).type, "usage");
+  assert.equal(f.entries.at(-1).kind, "next-prompt");
+  assert.equal(f.entries.at(-1).provider, "openai-codex");
+  assert.equal(f.entries.at(-1).model, "gpt-6-luna");
+  assert.equal(f.entries.at(-1).usage.cost.total, 0.01);
   assert.ok(!JSON.stringify(f.entries.at(-1)).includes("давай"));
 });
 
