@@ -47,7 +47,7 @@ async function waitFor(predicate: () => boolean) {
   const deadline = Date.now() + 2_000;
   while (!predicate()) {
     if (Date.now() >= deadline) throw new Error("timed out waiting for usage status");
-    await new Promise<void>((resolve) => setTimeout(resolve, 10));
+    await new Promise<void>((resolve) => setImmediate(resolve));
   }
 }
 
@@ -145,7 +145,7 @@ test("delays the first spinner and keeps a resolved quota during refresh", async
   assert.equal(state.statuses.at(-1), "light:dim:⠋");
 
   resolveFetch?.(new Response(report));
-  await flushPromises();
+  await waitFor(() => state.statuses.at(-1) !== "light:dim:⠋");
   assert.equal(state.statuses.at(-1), "light:dim:7d:light:accent:82%");
 
   const beforeRefresh = state.statuses.length;
@@ -188,7 +188,7 @@ test("keeps the spinner moving when Pi supplies a new event context", async (t) 
   assert.equal(state.statuses.at(-1), "light:dim:⠙");
 
   resolveFetch?.(new Response(report));
-  await flushPromises();
+  await waitFor(() => state.statuses.at(-1) !== "light:dim:⠙");
   assert.equal(state.statuses.at(-1), "light:dim:7d:light:accent:82%");
   await state.handlers.get("session_shutdown")?.({}, nextCtx);
 });
@@ -199,7 +199,7 @@ test("shows both Codex windows when direct usage responds quickly", async (t) =>
   const state = await setup();
 
   state.handlers.get("session_start")?.({}, state.ctx);
-  await flushPromises();
+  await waitFor(() => state.statuses.at(-1) !== undefined);
   t.mock.timers.tick(200);
 
   assert.deepEqual(state.statuses, [
@@ -223,7 +223,7 @@ test("stops the spinner and shows unavailable after a direct usage failure", asy
   assert.equal(state.statuses.at(-1), "light:dim:⠋");
 
   resolveFetch?.(new Response("", { status: 401 }));
-  await flushPromises();
+  await waitFor(() => state.statuses.at(-1) !== "light:dim:⠋");
   assert.equal(state.statuses.at(-1), "light:dim:OpenAI: unavailable");
   const afterFailure = state.statuses.length;
   t.mock.timers.tick(500);
@@ -245,7 +245,7 @@ test("shows only a stale cache entry for the current account", async (t) => {
   });
 
   state.handlers.get("session_start")?.({}, state.ctx);
-  await flushPromises();
+  await waitFor(() => resolveFetch !== undefined);
   assert.equal(state.statuses.at(-1), "light:dim:7d:light:accent:82%");
 
   resolveFetch?.(new Response("", { status: 503 }));
@@ -268,7 +268,7 @@ test("does not show another account's cached quota", async (t) => {
   });
 
   state.handlers.get("session_start")?.({}, state.ctx);
-  await flushPromises();
+  await waitFor(() => state.statuses.at(-1) !== undefined);
   assert.equal(state.statuses.at(-1), "light:dim:OpenAI: unavailable");
   await state.handlers.get("session_shutdown")?.({}, state.ctx);
 });
@@ -287,7 +287,7 @@ test("does not show a cache entry past the stale limit", async (t) => {
   });
 
   state.handlers.get("session_start")?.({}, state.ctx);
-  await flushPromises();
+  await waitFor(() => state.statuses.at(-1) !== undefined);
   assert.equal(state.statuses.at(-1), "light:dim:OpenAI: unavailable");
   await state.handlers.get("session_shutdown")?.({}, state.ctx);
 });
@@ -375,7 +375,7 @@ test("unsupported providers do not fetch or resolve auth and clear Codex status"
 
   state.ctx.model.provider = "openai-codex";
   state.handlers.get("model_select")?.({}, state.ctx);
-  await flushPromises();
+  await waitFor(() => state.statuses.at(-1) !== undefined);
   assert.equal(state.statuses.at(-1), "light:dim:7d:light:accent:82%");
   assert.equal(fetchMock.mock.callCount(), 1);
   assert.equal(authMock.mock.callCount(), 1);
@@ -408,7 +408,7 @@ test("invalidates a displayed quota when its stale deadline passes", async (t) =
     },
   });
     state.handlers.get("session_start")?.({}, state.ctx);
-    await flushPromises();
+    await waitFor(() => resolveFetch !== undefined);
     assert.equal(state.statuses.at(-1), "light:dim:7d:light:accent:82%");
     t.mock.timers.tick(1_000);
     await flushPromises();
