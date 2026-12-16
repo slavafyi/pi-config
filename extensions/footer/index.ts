@@ -1,4 +1,4 @@
-import { CustomEditor, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { CustomEditor, type ExtensionAPI, type SessionManager } from "@earendil-works/pi-coding-agent";
 import { truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
 import {
   calculateSessionStats,
@@ -71,6 +71,32 @@ export default function footer(pi: ExtensionAPI) {
       };
       cleanup = componentCleanup;
 
+      const readMetrics = () => ({
+        ...calculateSessionStats(ctx.sessionManager.getEntries() as readonly SessionEntryLike[]),
+        contextUsage: ctx.getContextUsage(),
+      });
+      let cached: {
+        sessionId: string;
+        leafId: string | null;
+        entryCount: number;
+        model: typeof ctx.model;
+        metrics: ReturnType<typeof readMetrics>;
+      } | undefined;
+
+      function getMetrics() {
+        const manager: typeof ctx.sessionManager & Partial<Pick<SessionManager, "getEntryCount">> = ctx.sessionManager;
+        const entryCount = manager.getEntryCount?.();
+        if (entryCount === undefined) return readMetrics();
+        const sessionId = manager.getSessionId();
+        const leafId = manager.getLeafId();
+        const model = ctx.model;
+        if (!cached || cached.sessionId !== sessionId || cached.leafId !== leafId ||
+          cached.entryCount !== entryCount || cached.model !== model) {
+          cached = { sessionId, leafId, entryCount, model, metrics: readMetrics() };
+        }
+        return cached.metrics;
+      }
+
       const style = (text: string, role: FooterRole): string => {
         switch (role) {
           case "agent-running":
@@ -95,10 +121,8 @@ export default function footer(pi: ExtensionAPI) {
         render(width: number): string[] {
           const classified = classifyStatuses(footerData.getExtensionStatuses());
           const statuses = normalizeKnownStatuses(classified.known);
-          const stats = calculateSessionStats(
-            ctx.sessionManager.getEntries() as readonly SessionEntryLike[],
-          );
-          const contextUsage = ctx.getContextUsage();
+          const stats = getMetrics();
+          const { contextUsage } = stats;
           const context: ContextLike | undefined = contextUsage
             ? {
                 tokens: contextUsage.tokens,

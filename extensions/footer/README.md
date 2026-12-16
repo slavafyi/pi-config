@@ -92,6 +92,11 @@ right block includes:
 After compaction, unknown context usage appears as `ctx:?/272k` until Pi receives
 a new model response.
 
+On Pi 1.10 the footer reuses totals and context usage while the session ID,
+leaf entry, entry count and model stay the same. Resizing and updated
+extension statuses still render immediately. If the session manager does
+not expose an entry count, the footer recomputes metrics on each frame.
+
 ## Responsive behavior
 
 Both layouts select variants by measured terminal width instead of fixed

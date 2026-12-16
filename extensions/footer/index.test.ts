@@ -1,8 +1,65 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { SessionManager } from "@earendil-works/pi-coding-agent";
 
 import { stripAnsi } from "./core.ts";
 import footer from "./index.ts";
+
+test("reuses footer accounting only while the session, leaf, entry count and model stay unchanged", async (t) => {
+  const handlers = new Map<string, (event: any, ctx: any) => any>();
+  let render!: (width: number) => string[];
+  const sessionManager = SessionManager.inMemory();
+  const start = sessionManager.appendMessage({ role: "user", content: "hello", timestamp: 1 });
+  const entries = t.mock.method(sessionManager, "getEntries");
+  const statuses = new Map<string, string>();
+  const ctx = {
+    mode: "tui",
+    cwd: process.cwd(),
+    model: { id: "first", contextWindow: 272_000 },
+    sessionManager,
+    getContextUsage: t.mock.fn(() => undefined),
+    ui: {
+      setFooter(factory: any) {
+        const theme = { fg: (_role: string, text: string) => text };
+        render = factory({ requestRender() {} }, theme, {
+          getGitBranch: () => null,
+          getExtensionStatuses: () => statuses,
+          onBranchChange: () => () => {},
+        }).render;
+      },
+    },
+  };
+  footer({
+    on: (event: string, handler: (event: any, ctx: any) => any) => handlers.set(event, handler),
+    exec: async () => ({ code: 1, stdout: "", stderr: "" }),
+    events: { emit() {} },
+  } as any);
+  await handlers.get("session_start")?.({}, ctx);
+  const line = () => stripAnsi(render(140)[0]);
+  assert.match(line(), /272k/);
+  statuses.set("plan-mode", "PLAN");
+  assert.match(line(), /PLAN/);
+  render(48);
+  assert.equal(entries.mock.callCount(), 1);
+  assert.equal(ctx.getContextUsage.mock.callCount(), 1);
+
+  const usage = sessionManager.appendUsage("next-prompt", "test", "first", {
+    input: 1, output: 0, cacheRead: 0, cacheWrite: 0, totalTokens: 1,
+    cost: { input: 0.125, output: 0, cacheRead: 0, cacheWrite: 0, total: 0.125 },
+  });
+  sessionManager.branch(start);
+  assert.match(line(), /\$0\.125/);
+  assert.equal(entries.mock.callCount(), 2);
+  sessionManager.branch(usage.id);
+  line();
+  assert.equal(ctx.getContextUsage.mock.callCount(), 3);
+  ctx.model = { id: "second", contextWindow: 500_000 };
+  assert.match(line(), /500k/);
+  assert.equal(ctx.getContextUsage.mock.callCount(), 4);
+  t.mock.method(sessionManager, "getSessionId", () => "another-session");
+  line();
+  assert.equal(entries.mock.callCount(), 5);
+});
 
 for (const scenario of [
   { name: "origin name", origin: "git@example.com:team/repository.git", expected: "repository:main" },
