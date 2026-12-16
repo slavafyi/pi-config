@@ -97,9 +97,10 @@ test("real Pi TUI: ghost, Tab/Right, Enter, dismissal, autocomplete, resize and 
     await waitFor(async () => (await pane()).includes(suggestion), "ghost after reload");
     await send("Escape");
     const journal = readFileSync(join(cwd, "session.jsonl"), "utf8").trim().split("\n").map((line) => JSON.parse(line));
-    const usage = journal.filter((entry) => entry.type === "custom" && entry.customType === "next-prompt-usage");
+    const usage = journal.filter((entry) => entry.type === "usage" && entry.kind === "next-prompt");
     assert.ok(usage.length >= 3);
-    assert.ok(usage.every((entry) => entry.data.model === "suggestion" && !JSON.stringify(entry.data).includes(suggestion)));
+    assert.ok(usage.every((entry) => entry.model === "suggestion" && !JSON.stringify(entry).includes(suggestion)));
+    assert.ok(!journal.some((entry) => entry.customType === "next-prompt-usage"));
     await tmux("kill-session", "-t", name);
   }
 });

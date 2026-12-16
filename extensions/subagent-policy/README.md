@@ -59,14 +59,15 @@ thinking, execution mode, context inheritance, or isolation.
 
 ## Backend settings
 
-`subagents.json` keeps background concurrency bounded while making foreground
-the safe default:
+`subagents.json` makes foreground execution the default and limits background
+work to four agents.
 
 ```json
 {
   "maxConcurrent": 4,
   "defaultJoinMode": "smart",
   "backgroundByDefault": false,
+  "reportUsage": true,
   "schedulingEnabled": false,
   "workflowsEnabled": false,
   "maxSubagentDepth": 1,
@@ -77,10 +78,18 @@ the safe default:
 }
 ```
 
-The fifth background agent queues. Foreground calls bypass this queue. Nesting,
-scheduling, and workflows remain disabled. `SubagentWorkflow` has its own
-concurrency limits and is not covered by the current policy's `Agent` gates;
-review both before enabling workflows.
+The fifth background agent queues. Foreground calls have a separate limit,
+`maxConcurrentForeground`, which defaults to zero (unlimited). Nesting,
+scheduling and workflows remain disabled. The package filter also excludes
+the workflow-authoring skill. Review the workflow concurrency limits and
+delegation policy before enabling either.
+
+The [Rōnin fork](https://github.com/ronind/pi-subagents/tree/ronin) follows
+upstream 0.27.0. It waits for outstanding background work in print and JSON
+mode. Reading a result or resuming its agent suppresses the old notification.
+Tool results report child usage first. At settlement or shutdown, the fork
+records any remainder through `pi.appendUsage()` under `pi-subagents/aggregate`.
+New child sessions live under their parent and stay out of `/resume`.
 
 ## Validation
 

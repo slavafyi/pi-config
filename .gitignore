@@ -1,6 +1,15 @@
 node_modules
 sessions
 auth.json
+mcp-auth.json
+mcp.json
+pi-voice.json
+pi-voice.log
+pi-voice.log.1
+agent-memory/
+run-history.jsonl
+npm/
+pi-fff/
 git
 trust.json
 models-store.json

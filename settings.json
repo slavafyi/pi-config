@@ -1,6 +1,6 @@
 {
   "$schema": "https://pi.dev/schemas/settings.schema.json",
-  "lastChangelogVersion": "1.5.2",
+  "lastChangelogVersion": "1.10.0",
   "defaultThinkingLevel": "medium",
   "defaultTools": [
     "+codemode"
@@ -9,20 +9,22 @@
     "mode": "on"
   },
   "defaultProvider": "openai-codex",
-  "defaultModel": "gpt-6.1-sol",
+  "defaultModel": "gpt-6.3-astra",
   "editorPaddingX": 1,
   "packages": [
-    "git:github.com/ttttmr/pi-wakatime@c5e82040aea0a78aba176dc6646d5eedb0f22888",
-    "git:github.com/ShpetimA/pi-fff@bb35f3659f3090534c859223200feafb2897a2a6",
-    "git:github.com/ronind/pi-openai-server-compaction@79a07be2c66a31755f7f560341df905527cf6aa1",
-    "git:github.com/edxeth/pi-auto-session-titles@327cdf91915ce0442e07efee076174c8b2463383",
-    "git:github.com/yusukeshib/pi-datetime@8ce467f64d4ff374535bdd8e46fa3b8de824ac87",
-    "git:github.com/peterp/pi-sidequest@0d10f4481b2cf4b770266e869aca95d41d6f2ab8",
-    "git:github.com/ronind/pi-subagents@43fefa29a3df939879ff54b1f4323fe130de8c25",
-    "npm:@earendil-works/pi-voice@0.1.0",
-    "git:github.com/dimk90/pi-context-view@959404d8ac156b40f5ce8024d322c1bc3b835464",
-    "git:github.com/penumbral-labs/pi-copy-code@2e35feac8f34dc7290c579fa981ac4e1125f69fd",
-    "npm:@ogulcancelik/pi-session-recall@1.0.7"
+    "git:github.com/edxeth/pi-auto-session-titles",
+    "git:github.com/penumbral-labs/pi-copy-code",
+    "git:github.com/yusukeshib/pi-datetime",
+    "git:github.com/ShpetimA/pi-fff",
+    "git:github.com/ronind/pi-openai-server-compaction@ronin",
+    "git:github.com/peterp/pi-sidequest",
+    {
+      "source": "git:github.com/ronind/pi-subagents@ronin",
+      "skills": []
+    },
+    "git:github.com/dimk90/pi-context-view",
+    "npm:@ogulcancelik/pi-session-recall",
+    "npm:@earendil-works/pi-voice"
   ],
   "theme": "system",
   "collapseChangelog": true,
@@ -30,9 +32,14 @@
   "autoSessionTitles": {
     "enabled": true,
     "provider": "openai-codex",
-    "model": "gpt-5.6-luna",
+    "model": "gpt-6-luna",
     "thinkingLevel": "low"
   },
   "hideThinkingBlock": false,
-  "showCacheMissNotices": true
+  "notices": {
+    "cacheMisses": true,
+    "cacheWarming": true,
+    "compactionCosts": true,
+    "reasoningDrops": true
+  }
 }

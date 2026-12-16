@@ -54,13 +54,11 @@ Neither unaccepted suggestions nor their prompts are appended to model context.
 
 ## Usage accounting
 
-Pi's public extension context exposes a read-only session manager, so the extension
-cannot append native usage entries. Returned usage is saved through `pi.appendEntry`
-as a `next-prompt-usage` custom entry with model attribution, **not suggestion text**.
-Our footer includes its cost without changing the main agent's cache-hit percentage.
-Native Pi `/session` totals do not include these custom entries. Usage unavailable
-from an interrupted request, or arriving after a session replacement, cannot be
-reliably recorded through these public APIs.
+Next Prompt uses `pi.appendUsage()` (Pi 1.8+) to record one `next-prompt`
+usage entry per response with reported tokens, including `NO_PREDICTION`.
+It records the provider, model and usage without storing the suggestion.
+The footer, `/session` and `/export` count the cost. An interrupted request
+may return no usage, and results arriving after a session switch are discarded.
 
 ## Development
 

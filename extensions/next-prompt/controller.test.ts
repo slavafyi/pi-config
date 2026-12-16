@@ -43,7 +43,7 @@ function fixture(timeoutMs = 1_000, usageMovesLeaf = false) {
     usage.push(result);
     if (usageMovesLeaf) {
       const id = `usage-${usage.length}`;
-      branch.push({ id, parentId: leaf, type: "custom", customType: "next-prompt-usage" });
+      branch.push({ id, parentId: leaf, type: "usage", kind: "next-prompt" });
       leaf = id;
     }
   }, timeoutMs);
@@ -172,7 +172,7 @@ test("real Pi journal usage stays transparent, but messages, unrelated entries a
     manager.appendMessage({ ...f.response("Done."), role: "assistant", api: "fixture", timestamp: Date.now() });
     f.ctx.sessionManager = manager;
     const controller = new PredictionController(() => {}, (message) => {
-      manager.appendCustomEntry("next-prompt-usage", { usage: message.usage });
+      manager.appendUsage("next-prompt", message.provider, message.model, message.usage);
     });
     controller.request(f.ctx, config); const oldResolve = f.resolver();
     controller.request(f.ctx, config); const newResolve = f.resolver();
@@ -180,6 +180,10 @@ test("real Pi journal usage stays transparent, but messages, unrelated entries a
     newResolve(f.response("new")); await flush();
     if (!oldFirst) { oldResolve(f.response("old")); await flush(); }
     assert.equal(controller.suggestion, "new");
+    manager.appendUsage("subagent", "test", "other", f.response().usage);
+    assert.equal(controller.suggestion, undefined);
+    controller.request(f.ctx, config); f.resolve(f.response("current")); await flush();
+    assert.equal(controller.suggestion, "current");
     manager.appendCustomEntry("unrelated-context", {});
     assert.equal(controller.suggestion, undefined);
     controller.request(f.ctx, config); f.resolve(f.response("another")); await flush();

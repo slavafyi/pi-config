@@ -8,7 +8,7 @@ interface EntryLike {
 }
 
 const DEFAULT_MODEL = { provider: "openai-codex", id: "gpt-6-luna" };
-export const USAGE_ENTRY = "next-prompt-usage";
+export const USAGE_KIND = "next-prompt";
 const MAX_TRANSCRIPT_CHARS = 12_000;
 const MAX_MESSAGE_CHARS = 4_000;
 const MAX_MESSAGES = 10;
