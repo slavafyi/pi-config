@@ -160,18 +160,23 @@ Review the code you choose to run. To roll back, use `pi install` with
 the Git source at `@<commit>` or the npm source at `@<version>`. Check
 the package filters in `settings.json` after changing a source.
 
+Pi runs extension handlers in load order. Keep `pi-context-view` after
+`pi-openai-server-compaction` so `/context` captures the request once
+the compaction extension has replaced the local summary with the server
+checkpoint.
+
 | Package | Purpose |
 |---------|---------|
+| [pi-auto-session-titles](https://github.com/edxeth/pi-auto-session-titles) | Automatic session titles |
+| [pi-copy-code](https://github.com/penumbral-labs/pi-copy-code) | Copy code blocks and blockquotes from recent assistant messages |
+| [pi-datetime](https://github.com/yusukeshib/pi-datetime) | Date and time context |
 | [pi-fff](https://github.com/ShpetimA/pi-fff) | Fast file and content search tools |
 | [pi-openai-server-compaction](https://github.com/ronind/pi-openai-server-compaction/tree/ronin) | Server compaction with usage reporting, checkpoint replay and a portable fallback when switching models |
-| [pi-auto-session-titles](https://github.com/edxeth/pi-auto-session-titles) | Automatic session titles |
-| [pi-datetime](https://github.com/yusukeshib/pi-datetime) | Date and time context |
 | [pi-sidequest](https://github.com/peterp/pi-sidequest) | Side-task execution |
 | [pi-subagents](https://github.com/ronind/pi-subagents/tree/ronin) | Based on upstream 0.27.0, with background completion handling and native usage accounting |
-| [pi-voice](https://github.com/earendil-works/pi-voice) | Local speech-to-text dictation and file transcription |
 | [pi-context-view](https://github.com/dimk90/pi-context-view) | Context usage visualization and inspection of system prompt, tools, and extension injections |
-| [pi-copy-code](https://github.com/penumbral-labs/pi-copy-code) | Copy code blocks and blockquotes from recent assistant messages |
 | [pi-session-recall](https://www.npmjs.com/package/@ogulcancelik/pi-session-recall) | Search across previous sessions |
+| [pi-voice](https://github.com/earendil-works/pi-voice) | Local speech-to-text dictation and file transcription |
 
 Use `/voice-settings` to choose preferred languages, microphone and shortcut.
 The default shortcut is Ctrl+Alt+Z. Voice settings stay in the local

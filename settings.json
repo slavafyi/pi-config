@@ -12,19 +12,19 @@
   "defaultModel": "gpt-6.1-sol",
   "editorPaddingX": 1,
   "packages": [
+    "git:github.com/edxeth/pi-auto-session-titles",
+    "git:github.com/penumbral-labs/pi-copy-code",
+    "git:github.com/yusukeshib/pi-datetime",
     "git:github.com/ShpetimA/pi-fff",
     "git:github.com/ronind/pi-openai-server-compaction@ronin",
-    "git:github.com/edxeth/pi-auto-session-titles",
-    "git:github.com/yusukeshib/pi-datetime",
     "git:github.com/peterp/pi-sidequest",
     {
       "source": "git:github.com/ronind/pi-subagents@ronin",
       "skills": []
     },
-    "npm:@earendil-works/pi-voice",
     "git:github.com/dimk90/pi-context-view",
-    "git:github.com/penumbral-labs/pi-copy-code",
-    "npm:@ogulcancelik/pi-session-recall"
+    "npm:@ogulcancelik/pi-session-recall",
+    "npm:@earendil-works/pi-voice"
   ],
   "theme": "system",
   "collapseChangelog": true,
