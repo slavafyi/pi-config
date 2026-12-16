@@ -44,6 +44,12 @@ configured output-body limit; actionable notices are additional.
 
 ## Codemode
 
+Keep Pi's built-in `read` active. With pi-fff 0.1.14, the optional read
+enhancement omits the output schema. A direct image read still works, but
+`tools.read()` in a script returns text and loses the image data. The
+[FFF settings](../pi-fff.json) keep search, grep and autocomplete enabled.
+See [pi-fff #17](https://github.com/ShpetimA/pi-fff/issues/17).
+
 Nested calls, identified by `parentToolCallId`, bypass this extension. Their
 results go to the calling tool or codemode script, not directly into the model
 context. Scripts can filter or aggregate them before returning output. Pi's

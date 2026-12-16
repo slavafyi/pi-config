@@ -127,6 +127,24 @@ test("codemode filters large real bash and read results before returning output"
   });
 });
 
+test("codemode keeps structured image reads with the configured FFF features", async () => {
+  const { enabledFeatures } = JSON.parse(readFileSync(new URL("../pi-fff.json", import.meta.url), "utf8"));
+  assert.ok(!enabledFeatures.includes("builtInReadEnhancement"));
+  assert.ok(!enabledFeatures.includes("builtInToolEnhancements"));
+  await withHarness(async ({ context, calls }, directory) => {
+    const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
+    writeFileSync(join(directory, "pixel.png"), Buffer.from(png, "base64"));
+    const result = await executeCodemode("script", { code: `
+      const image = await tools.read({ path: "pixel.png" });
+      text([image.type, image.mimeType, Boolean(image.data)]);
+    ` }, undefined, undefined, context);
+    const text = result.content.map((block: any) => block.text).join("\n");
+    assert.equal(result.isError, undefined, text);
+    assert.ok(text.includes('["image","image/png",true]'), text);
+    assert.deepEqual(calls, ["read"]);
+  });
+});
+
 test("codemode keeps its native final-output truncation and full-output file", async () => {
   await withHarness(async ({ context, runner, outputPaths }) => {
     const result = await executeCodemode("script", {
