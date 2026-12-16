@@ -76,7 +76,7 @@ for (const scenario of [
     const baseEditor = {
       marker: "fff",
       borderColor: (text: string) => `\x1b[2m${text}\x1b[0m`,
-      render: (width: number) => ["─".repeat(width), "", "─".repeat(width)],
+      render: (width: number) => Object.freeze(["─".repeat(width), "", "─".repeat(width)]),
       setAutocompleteProvider: () => autocompleteProvider,
     };
     const fffFactory = () => baseEditor;

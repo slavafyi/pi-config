@@ -147,7 +147,7 @@ export default function footer(pi: ExtensionAPI) {
       const borderColor = (text: string): string =>
         editor.borderColor?.(text) ?? theme.borderColor(text);
       editor.render = (width: number): string[] => {
-        const lines = render(width);
+        const lines = [...render(width)];
         if (lines.length === 0) return lines;
         lines[0] = renderEditorTopBorder(
           {
