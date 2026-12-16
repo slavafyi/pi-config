@@ -13,7 +13,7 @@
   "editorPaddingX": 1,
   "packages": [
     "git:github.com/ShpetimA/pi-fff",
-    "git:github.com/ronind/pi-openai-server-compaction@79a07be2c66a31755f7f560341df905527cf6aa1",
+    "git:github.com/ronind/pi-openai-server-compaction@ronin",
     "git:github.com/edxeth/pi-auto-session-titles",
     "git:github.com/yusukeshib/pi-datetime",
     "git:github.com/peterp/pi-sidequest",
